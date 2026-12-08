@@ -1,220 +1,99 @@
 <!DOCTYPE html>
+<!-- The page round the web build: logo, an egg that cracks as the game loads, a chick when it is ready (title.gd calls gameReady). -->
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Brave Chicken</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>Brave Chicken</title>
+<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #8cd9f5; overflow: hidden; touch-action: none; }
+#canvas { display: block; outline: none; }
+#load { position: fixed; inset: 0; background: #8cd9f5; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; transition: opacity .4s; user-select: none; -webkit-user-select: none; }
+#logo { width: min(80vw, 92vh); max-width: 760px; position: relative; }
+#egg { height: min(34vh, 52vw); position: relative; overflow: visible; transform-origin: 50% 92%; animation: wob 2.2s ease-in-out infinite; }
+#egg.near { animation-duration: 1.1s; }
+#egg.out { animation: none; }
+@keyframes wob { 0%, 55%, 100% { transform: rotate(0); } 62% { transform: rotate(-7deg); } 72% { transform: rotate(6deg); } 82% { transform: rotate(-4deg); } 91% { transform: rotate(2deg); } }
+.crack { fill: none; stroke: #000; stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .3s; }
+#chick { opacity: 0; transform: translateY(40px); }
+.out #chick { opacity: 1; animation: up .55s cubic-bezier(.3, 1.9, .5, 1) both; }
+@keyframes up { from { transform: translateY(40px); } to { transform: translateY(-48px); } }
+#top { transform-box: fill-box; transform-origin: 50% 50%; }
+.out #whole { display: none; }
+.out #top { animation: off .7s cubic-bezier(.2, .7, .6, 1) both; }
+@keyframes off { 60% { opacity: 1; } to { transform: translate(95px, -95px) rotate(75deg); opacity: 0; } }
+#bar { width: min(52vw, 340px); height: 16px; border: 5px solid #000; border-radius: 20px; background: #fff; overflow: hidden; position: relative; transition: opacity .2s; }
+#fill { width: 100%; height: 100%; background: #ffcc2e; transform: translateX(-100%); transition: transform .3s; }
+#notice { display: none; max-width: 80vw; padding: 14px 20px; border: 5px solid #000; border-radius: 20px; background: #fff; font: 18px sans-serif; white-space: pre-line; position: relative; }
+.cloud { position: absolute; width: 46vmin; height: 15vmin; border-radius: 15vmin; background: #b9e8fa; animation: drift 14s ease-in-out infinite alternate; }
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.cloud::before { width: 20vmin; height: 20vmin; left: 7vmin; top: -9vmin; }
+.cloud::after { width: 14vmin; height: 14vmin; right: 7vmin; top: -5vmin; }
+@keyframes drift { from { transform: translateX(-4vmin); } to { transform: translateX(6vmin); } }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="description" content="A chicken climbs through the sky to bring her chicks home. Plays in the browser on phone or PC, with touch, keyboard or controller."><script>(function(){var ctxs=[];var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;function W(o){var c=new AC(o);ctxs.push(c);return c;}W.prototype=AC.prototype;window.AudioContext=W;function go(){for(var i=0;i<ctxs.length;i++){if(ctxs[i].state!=="running"){ctxs[i].resume();}}}["pointerup","touchend","click","keydown","mousedown","touchstart"].forEach(function(e){window.addEventListener(e,go,{capture:true,passive:true});});})();</script>
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-8037a29aec.pck":8476236},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-8037a29aec.pck"};
-const GODOT_THREADS_ENABLED = false;
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
+<div id="load">
+<div class="cloud" style="left:-9vmin;top:17%"></div><div class="cloud" style="right:-12vmin;top:38%;animation-delay:-6s"></div><div class="cloud" style="left:4vmin;bottom:7%;animation-delay:-10s"></div>
+<img id="logo" src="index.png" alt="Brave Chicken">
+<svg id="egg" viewBox="0 0 200 244">
+<clipPath id="ct"><polygon points="-20,-20 -20,138 8,138 38,126 58,150 82,124 104,152 126,126 148,150 168,124 192,140 220,140 220,-20"/></clipPath>
+<clipPath id="cb"><polygon points="-20,264 -20,138 8,138 38,126 58,150 82,124 104,152 126,126 148,150 168,124 192,140 220,140 220,264"/></clipPath>
+<clipPath id="in"><path d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z"/></clipPath>
+<image id="chick" x="20" y="52" width="160" height="160" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAAAwFBMVEWcZRU2MR/h3dalpaXsii1VVVbYbRX/4Hr6tHSqiSJtNgr/xR78y5f6vYEAAAD+0jsAAADwoxr9ySv+mVvytynzeRX/9s/9/f0AAAD/5rIAAAAZEwY0JwgAAAAAAAAAAABOOAoAAAAnGgXyrCHpnRj/10mweBP/8bXPpyiVZxFxVRJpSAzKiRbWlBj+plWRdyKFWw5XRRH+tkv+xkP+gRf/5pDaszK1liv+4kBNKwf+3LL+3Gr9sRy2hRh7ZBqpiyh3kxkrAAAAQHRSTlP//////////////////wD//v/////////P/47//65OLv9t////////////////////////////////////////5BDD2AAAD3BJREFUeNrtnQl3qjgUx2OXt81MkZR2UBAQlyrutbWr7ff/VhNQIQlJSCDo65yXc+ZMX3tq8+Pe/703K+Dqf9LAH5A/IF8UxG/bTdTsrv+lQfx2M23tLwzi202s2f5XBek2yWZ/UZB2k26dLwnSaeab//VAfBZHjSYBR5F51rwvBsLjqE/vNYHwOOozCTiGzldu/SoBR4i7wAD1B646QDwCI5wZ0HJrr1RqAPEJDndkQEiY5DcE8dq2bXfavkAgroU4ILScuuVeAaSbhia77XEcy7Vg0owoL3fP67Y7dtI61Yt8oCkypSyEY4UWXA8SkhGZSjyEQEaEtn8ikHymsLu5iDWCb627x4SkgfW5zUyV3klAmJUUeqyEQbbGunXXuktsApqFzT8BiMerQHBDRQZ8QxwJiDFyCkEqDbyA7hKEFHpskO87vQfFv9E+OogvwdH8eTDIX3TcqsO5gJYxLKtNjJ1BHvcBeCjxO91jg7QlOoUca3B3d9ca7EFmEr/TOTYIFrNcTp8i1PnvCGRvEJTcw98QBLMItEDA6mJcYj0ikLcDCMwjO6EbBKuPUMewq7JGRoZhjMCK7uMK9XyAlH43OHAYFEgQgdkIot/GfnB0ECyNjOOi0ICjD4cag8C/4pjVSg1i4LABGFkIIfnB9oSudYV1adcbNOYYYx7mjCD863sWs4j460SxJdLvj08YtbCE6Fhpj6zMKgneIwJ5y4E4H6MUgs6UR88juNrHWbeM0SqrTjggKwrDGOmZYqleazXwXsGtsy8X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"/>
+<path id="whole" d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z" fill="#fff"/>
+<g id="low"><g clip-path="url(#cb)"><path d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z" fill="#fff"/><g clip-path="url(#in)"><path d="M20 150C20 204 54 234 100 234C146 234 180 204 180 150C170 190 140 212 100 212C60 212 30 190 20 150Z" fill="#dfe3f2"/></g><path d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z" fill="none" stroke="#000" stroke-width="13"/></g><g clip-path="url(#in)"><polyline class="crack" pathLength="100" points="8,138 38,126 58,150 82,124 104,152 126,126 148,150 168,124 192,140"/></g></g>
+<g id="top"><g clip-path="url(#ct)"><path d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z" fill="#fff"/><path d="M100 24C150 24 180 98 180 150C180 204 146 234 100 234C54 234 20 204 20 150C20 98 50 24 100 24Z" fill="none" stroke="#000" stroke-width="13"/></g><g clip-path="url(#in)"><polyline class="crack" pathLength="100" points="8,138 38,126 58,150 82,124 104,152 126,126 148,150 168,124 192,140"/></g></g>
+</svg>
+<div id="bar"><div id="fill"></div></div>
+<div id="notice"></div>
+</div>
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-d79b340a7b.pck":8834048},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-d79b340a7b.pck"};
 const engine = new Engine(GODOT_CONFIG);
-
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+	const el = (id) => document.getElementById(id);
+	let done = false;
+	function show(k) {
+		el('fill').style.transform = 'translateX(' + (k * 100 - 100) + '%)';
+		document.querySelectorAll('.crack').forEach((c) => { c.style.strokeDashoffset = 100 - k * 100; });
+		if (k > 0.65) el('egg').classList.add('near');
 	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
+	function fail(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
+		if (done) return;
+		done = true;
+		el('egg').style.animation = 'none';
+		el('bar').style.display = 'none';
+		el('notice').style.display = 'block';
+		el('notice').textContent = 'The game could not start\n' + (err && err.message || err);
 	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+	window.gameReady = function () {
+		if (done) return;
+		done = true;
+		show(1);
+		el('load').style.pointerEvents = 'none';
+		el('bar').style.opacity = 0;
+		el('egg').setAttribute('class', 'out');
+		setTimeout(() => { el('load').style.opacity = 0; }, 950);
+		setTimeout(() => { el('load').remove(); }, 1400);
+	};
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) {
+		fail('This browser is missing:\n' + missing.join('\n'));
+		return;
 	}
+	engine.startGame({ onProgress: (now, all) => { if (!done && now > 0 && all > 0) show(now / all * 0.95); } })
+		.then(() => setTimeout(window.gameReady, 8000), fail);
 }());
-		</script>
-	</body>
+</script>
+</body>
 </html>
 
